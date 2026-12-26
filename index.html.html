@@ -1,0 +1,807 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAVEWISE 10.0</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#151719;--panel:#202427;--panel2:#282d30;--text:#f4f1ea;--muted:#9b9f9b;--green:#a4b99a;--border:#343a3b}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#1b1e20;border-right:1px solid var(--border);padding:28px 18px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;margin:4px 8px 8px}
+.brand-mark{width:38px;height:38px;flex-shrink:0;color:var(--green)}
+.logo{font-size:21px;font-weight:800;letter-spacing:3px;line-height:1.1}
+.logo-sub{color:var(--green);font-size:9px;letter-spacing:1.7px;margin:7px 0 38px 57px}
+.logo-sub{color:var(--muted);font-size:11px;margin:0 10px 38px}
+.nav-label{color:#777e79;font-size:10px;letter-spacing:2px;margin:22px 10px 12px}
+.nav-button{display:block;width:100%;text-align:left;background:transparent;color:var(--muted);padding:12px;border-radius:9px;margin:4px 0;border:none;cursor:pointer}
+.nav-button:hover,.nav-button.active{background:#2b3330;color:var(--green)}
+.main{flex:1;min-width:0;padding:38px;max-width:1300px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
+h1{margin:0;font-size:27px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:8px}
+.version{color:var(--green);border:1px solid #53634e;padding:8px 12px;border-radius:20px;font-size:11px}
+.page{display:none}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.panel,.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px}
+.stat-label{color:var(--muted);font-size:12px;margin-bottom:13px}
+.stat-value{font-size:27px;font-weight:bold;overflow-wrap:anywhere}
+.green{color:var(--green)}
+.panel{margin-bottom:20px}
+.panel h2{font-size:17px;margin:0 0 20px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress-bg{height:9px;background:#3a4141;border-radius:20px;overflow:hidden;margin:14px 0}
+.progress{height:100%;background:var(--green);border-radius:20px;transition:width .3s}
+.goal-card{background:var(--panel2);border:1px solid var(--border);padding:19px;border-radius:12px;margin-top:14px}
+.goal-card h3{margin:0 0 12px}
+.goal-info{color:var(--muted);font-size:12px;line-height:1.7}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{background:#354139;color:var(--green);padding:10px 14px;border:1px solid #53634e;border-radius:8px;cursor:pointer}
+.btn:hover{background:#425146}
+.btn-primary{background:var(--green);color:#172019;border:none;font-weight:bold}
+.btn-danger{background:#432d2d;color:#e4a5a0;border:1px solid #704545}
+input,select{width:100%;background:#171b1d;color:var(--text);border:1px solid var(--border);padding:12px;border-radius:8px;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+label{display:block;color:var(--muted);font-size:12px;margin:16px 0 7px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+.form-button{width:100%;margin-top:20px}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--border)}
+.history-name{font-size:13px;font-weight:bold}
+.history-date{color:var(--muted);font-size:11px;margin-top:5px}
+.history-amount{color:var(--green);font-weight:bold;font-size:13px;white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:25px 10px;font-size:13px}
+.small{color:var(--muted);font-size:11px;text-align:center;margin-top:25px}
+.analytics-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.chart{width:100%;height:230px;display:block}
+.chart-label{fill:#9b9f9b;font-size:10px}
+.chart-line{fill:none;stroke:#a4b99a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-dot{fill:#a4b99a}
+.bar-row{margin:18px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;gap:8px}
+.bar-label span:last-child{color:var(--green)}
+.month-progress-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.month-progress-label strong{color:var(--green)}
+.search-row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:18px}
+.setting-row{max-width:500px;margin-bottom:20px}
+@media(max-width:850px){.analytics-grid{grid-template-columns:1fr}}
+@media(max-width:750px){
+.app{display:block}.sidebar{width:100%;padding:15px;border-right:none;border-bottom:1px solid var(--border)}
+.brand{margin-bottom:5px}.logo-sub{margin:5px 0 15px 57px}.nav-label{display:none}
+.nav-button{display:inline-block;width:auto;margin:3px}.main{padding:22px 15px}
+.stats{grid-template-columns:1fr}
+}
+@media(max-width:430px){.form-grid,.search-row{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="SAVEWISE crown logo">
+      <path d="M10 22l12 10 10-18 10 18 12-10-5 27H15L10 22Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M17 39h30M19 49h26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="10" cy="20" r="3" fill="currentColor"/><circle cx="32" cy="12" r="3" fill="currentColor"/><circle cx="54" cy="20" r="3" fill="currentColor"/>
+    </svg>
+    <div class="logo" id="brandName">SAVEWISE</div>
+  </div>
+  <div class="logo-sub">DREAM · SAVE · ACHIEVE</div>
+  <div class="nav-label">MENU</div>
+  <button class="nav-button active" onclick="showPage('overview',this)">◈ Overview</button>
+  <button class="nav-button" onclick="showPage('goals',this)">◎ My Goals</button>
+  <button class="nav-button" onclick="showPage('history',this)">↗ History</button>
+  <button class="nav-button" onclick="showPage('analytics',this)">▥ Analytics</button>
+  <button class="nav-button" onclick="showPage('monthly',this)">◷ Monthly Budget</button>
+  <button class="nav-button" onclick="showPage('settings',this)">⚙ Settings</button>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div>
+    <h1 id="pageTitle">Overview</h1>
+    <p class="subtitle" id="pageSubtitle">Your progress, all in one place.</p>
+  </div>
+  <div class="version">VERSION 10.0</div>
+</div>
+
+<section class="page active" id="overview">
+  <div class="stats">
+    <div class="stat"><div class="stat-label">TOTAL SAVED</div><div class="stat-value" id="totalSaved">0 lei</div></div>
+    <div class="stat"><div class="stat-label">ACTIVE GOALS</div><div class="stat-value" id="activeGoals">0</div></div>
+    <div class="stat"><div class="stat-label">OVERALL PROGRESS</div><div class="stat-value green" id="overallProgress">0%</div></div>
+  </div>
+  <div class="panel">
+    <h2>Overall progress</h2>
+    <div class="progress-bg"><div class="progress" id="overallBar"></div></div>
+    <p class="goal-info" id="overviewText">Create your first savings goal.</p>
+  </div>
+  <div class="panel">
+    <div class="panel-heading"><h2>Recent goals</h2><button class="btn" onclick="showPage('goals')">View all</button></div>
+    <div id="recentGoals"></div>
+  </div>
+</section>
+
+<section class="page" id="goals">
+  <div class="panel">
+    <h2>Create a new goal</h2>
+    <div class="form-grid">
+      <div class="full"><label>Goal name</label><input id="goalName" placeholder="e.g. Dream console"></div>
+      <div><label>Target amount</label><input id="goalTarget" type="number" min="0" placeholder="4000"></div>
+      <div><label>Already saved</label><input id="goalSaved" type="number" min="0" placeholder="0"></div>
+    </div>
+    <button class="btn btn-primary form-button" onclick="addGoal()">+ Create goal</button>
+  </div>
+  <div class="panel">
+    <h2>All goals</h2>
+    <input id="goalSearch" placeholder="Search goals..." oninput="renderGoals()">
+    <div id="goalsList"></div>
+  </div>
+</section>
+
+<section class="page" id="history">
+  <div class="panel">
+    <h2>Transaction history</h2>
+    <div class="search-row">
+      <input id="historySearch" placeholder="Search transactions..." oninput="renderHistory()">
+      <select id="historyFilter" onchange="renderHistory()">
+        <option value="all">All transactions</option>
+        <option value="thisMonth">This month</option>
+        <option value="starting">Starting balances</option>
+        <option value="added">Money added</option>
+      </select>
+    </div>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<section class="page" id="analytics">
+  <div class="stats">
+    <div class="stat"><div class="stat-label">TOTAL ADDED</div><div class="stat-value" id="totalAdded">0 lei</div></div>
+    <div class="stat"><div class="stat-label">TOP GOAL</div><div class="stat-value green" id="topGoal">—</div></div>
+    <div class="stat"><div class="stat-label">TRANSACTIONS</div><div class="stat-value" id="transactionCount">0</div></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="panel">
+      <h2>Savings activity</h2>
+      <svg class="chart" id="activityChart" viewBox="0 0 500 230" role="img" aria-label="Savings activity over time"></svg>
+      <p class="small">Based on recorded transactions, in date order.</p>
+    </div>
+    <div class="panel"><h2>Goal breakdown</h2><div id="goalBreakdown"></div></div>
+  </div>
+  <div class="panel"><h2>Recent activity</h2><div id="analyticsHistory"></div></div>
+</section>
+
+<section class="page" id="monthly">
+  <div class="stats">
+    <div class="stat"><div class="stat-label">SAVED THIS MONTH</div><div class="stat-value green" id="monthSaved">0 lei</div></div>
+    <div class="stat"><div class="stat-label">MONTHLY TARGET</div><div class="stat-value" id="monthTarget">0 lei</div></div>
+    <div class="stat"><div class="stat-label">REMAINING</div><div class="stat-value" id="monthRemaining">0 lei</div></div>
+  </div>
+  <div class="panel">
+    <h2 id="monthHeading">Monthly savings goal</h2>
+    <p class="goal-info">Set a target for how much you want to save this month.</p>
+    <label>Monthly target</label>
+    <input id="monthlyTargetInput" type="number" min="0" placeholder="e.g. 300">
+    <button class="btn btn-primary form-button" onclick="saveMonthlyTarget()">Save target</button>
+  </div>
+  <div class="panel">
+    <h2>Monthly progress</h2>
+    <div class="month-progress-label">
+      <span id="monthlyPercent">0% completed</span>
+      <strong id="monthlyStatus">Let's start!</strong>
+    </div>
+    <div class="progress-bg"><div class="progress" id="monthlyBar"></div></div>
+    <p class="goal-info" id="monthlyMessage">Set your monthly target to begin.</p>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <div class="panel">
+    <h2>Personalize your app</h2>
+    <div class="setting-row">
+      <label>App name</label>
+      <input id="appNameInput" maxlength="24" placeholder="SAVEWISE">
+    </div>
+    <div class="setting-row">
+      <label>Currency</label>
+      <select id="currencyInput">
+        <option value="lei">Romanian leu (lei)</option>
+        <option value="€">Euro (€)</option>
+        <option value="$">US dollar ($)</option>
+        <option value="£">British pound (£)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
+  </div>
+
+  <div class="panel">
+    <h2>Data backup</h2>
+    <p class="goal-info">Download a copy of your goals, transactions and settings as a JSON file.</p>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="exportData()">↓ Export my data</button>
+      <button class="btn" onclick="document.getElementById('backupFile').click()">↑ Import backup</button>
+    </div>
+    <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="importData(event)">
+    <p class="goal-info">Importing a backup replaces the current app data.</p>
+  </div>
+
+  <div class="panel">
+    <h2>About SAVEWISE</h2>
+    <p class="goal-info">A personal savings tracker built to help you organize your goals and follow your progress.</p>
+    <p class="goal-info">Version 10.0 · Your data stays in this browser.</p>
+  </div>
+</section>
+
+<p class="small" id="status">Your data is saved in this browser.</p>
+</main>
+</div>
+
+<script>
+let goals=[];
+let monthlyTarget=0;
+let currency="lei";
+let appName="SAVEWISE";
+
+function money(value){
+  return Number(value).toLocaleString("en-US")+" "+currency;
+}
+
+function saveData(){
+  localStorage.setItem("savewiseGoals",JSON.stringify(goals));
+  document.getElementById("status").textContent="✓ Your data is saved!";
+}
+
+function showPage(page,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+  document.querySelectorAll(".nav-button").forEach(b=>b.classList.remove("active"));
+  if(button)button.classList.add("active");
+
+  const titles={
+    overview:["Overview","Your progress, all in one place."],
+    goals:["My Goals","Create and manage your savings goals."],
+    history:["History","Every step of your savings journey."],
+    analytics:["Analytics","Understand your savings progress."],
+    monthly:["Monthly Budget","Your savings target for this month."],
+    settings:["Settings","Make SAVEWISE your own."]
+  };
+  document.getElementById("pageTitle").textContent=titles[page][0];
+  document.getElementById("pageSubtitle").textContent=titles[page][1];
+}
+
+function addGoal(){
+  const name=document.getElementById("goalName").value.trim();
+  const target=Number(document.getElementById("goalTarget").value);
+  const saved=Number(document.getElementById("goalSaved").value);
+
+  if(!name||!Number.isFinite(target)||!Number.isFinite(saved)||target<=0||saved<0||saved>target){
+    alert("Please enter valid information.");
+    return;
+  }
+
+  goals.push({
+    id:Date.now()+Math.random(),name,target,saved,
+    history:saved>0?[{amount:saved,date:new Date().toISOString(),note:"Starting balance"}]:[]
+  });
+
+  document.getElementById("goalName").value="";
+  document.getElementById("goalTarget").value="";
+  document.getElementById("goalSaved").value="";
+  saveData();
+  render();
+}
+
+function editGoal(id){
+  const goal=goals.find(g=>g.id===id);
+  if(!goal)return;
+
+  const name=prompt("Edit goal name:",goal.name);
+  if(name===null)return;
+  if(!name.trim()){alert("The name cannot be empty.");return;}
+
+  const targetInput=prompt("Edit target amount:",goal.target);
+  if(targetInput===null)return;
+  const target=Number(targetInput);
+
+  if(!Number.isFinite(target)||target<=0||target<goal.saved){
+    alert("The target must be positive and cannot be lower than the amount already saved.");
+    return;
+  }
+
+  goal.name=name.trim();
+  goal.target=target;
+  saveData();
+  render();
+}
+
+function addMoney(id){
+  const goal=goals.find(g=>g.id===id);
+  if(!goal)return;
+
+  const amountInput=prompt("How much would you like to add?");
+  if(amountInput===null)return;
+  const amount=Number(amountInput);
+
+  if(!Number.isFinite(amount)||amount<=0){alert("Enter a valid amount.");return;}
+  if(goal.saved+amount>goal.target){alert("That amount is more than your remaining goal!");return;}
+
+  const note=prompt("Add a note (optional):","Money added");
+  if(note===null)return;
+
+  goal.saved+=amount;
+  if(!Array.isArray(goal.history))goal.history=[];
+  goal.history.push({
+    amount,
+    date:new Date().toISOString(),
+    note:note.trim()||"Money added"
+  });
+
+  saveData();
+  render();
+}
+
+function deleteGoal(id){
+  if(!confirm("Delete this goal and its history?"))return;
+  goals=goals.filter(g=>g.id!==id);
+  saveData();
+  render();
+}
+
+function makeGoalCard(goal){
+  const percent=Math.round(goal.saved/goal.target*100);
+  const card=document.createElement("div");
+  card.className="goal-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent=goal.name;
+
+  const percentage=document.createElement("strong");
+  percentage.className="green";
+  percentage.textContent=percent+"%";
+
+  const bg=document.createElement("div");
+  bg.className="progress-bg";
+  const bar=document.createElement("div");
+  bar.className="progress";
+  bar.style.width=percent+"%";
+  bg.appendChild(bar);
+
+  const info=document.createElement("p");
+  info.className="goal-info";
+  info.textContent="Saved: "+money(goal.saved)+" | Target: "+money(goal.target)+" | Remaining: "+money(goal.target-goal.saved);
+
+  card.append(heading,percentage,bg,info);
+  return card;
+}
+
+function renderGoals(){
+  const list=document.getElementById("goalsList");
+  const recent=document.getElementById("recentGoals");
+  list.innerHTML="";
+  recent.innerHTML="";
+
+  if(!goals.length){
+    list.innerHTML='<div class="empty">No goals yet. Create your first one!</div>';
+    recent.innerHTML='<div class="empty">Your goals will appear here.</div>';
+    return;
+  }
+
+  const search=(document.getElementById("goalSearch")?.value||"").toLowerCase();
+  const filtered=goals.filter(g=>g.name.toLowerCase().includes(search));
+
+  if(!filtered.length)list.innerHTML='<div class="empty">No matching goals found.</div>';
+
+  filtered.forEach(goal=>{
+    const card=makeGoalCard(goal);
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const add=document.createElement("button");
+    add.className="btn btn-primary";
+    add.textContent="+ Add money";
+    add.onclick=()=>addMoney(goal.id);
+
+    const edit=document.createElement("button");
+    edit.className="btn";
+    edit.textContent="Edit";
+    edit.onclick=()=>editGoal(goal.id);
+
+    const remove=document.createElement("button");
+    remove.className="btn btn-danger";
+    remove.textContent="Delete";
+    remove.onclick=()=>deleteGoal(goal.id);
+
+    actions.append(add,edit,remove);
+    card.appendChild(actions);
+    list.appendChild(card);
+  });
+
+  goals.slice(0,3).forEach(g=>recent.appendChild(makeGoalCard(g)));
+}
+
+function getTransactions(){
+  const transactions=[];
+  goals.forEach(goal=>{
+    (goal.history||[]).forEach(item=>{
+      transactions.push({...item,goalName:goal.name});
+    });
+  });
+  return transactions.sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
+function makeHistoryRow(item){
+  const row=document.createElement("div");
+  row.className="history-item";
+  const details=document.createElement("div");
+  const name=document.createElement("div");
+  name.className="history-name";
+  name.textContent=item.goalName;
+
+  const date=document.createElement("div");
+  date.className="history-date";
+  const note=item.note||"Money added";
+  date.textContent=note+" · "+new Date(item.date).toLocaleDateString();
+
+  details.append(name,date);
+  const amount=document.createElement("div");
+  amount.className="history-amount";
+  amount.textContent="+"+money(item.amount);
+  row.append(details,amount);
+  return row;
+}
+
+function renderHistory(){
+  const list=document.getElementById("historyList");
+  list.innerHTML="";
+
+  const search=(document.getElementById("historySearch")?.value||"").toLowerCase();
+  const filter=document.getElementById("historyFilter")?.value||"all";
+  const now=new Date();
+
+  let transactions=getTransactions().slice().reverse();
+
+  transactions=transactions.filter(item=>{
+    const text=(item.goalName+" "+(item.note||"")).toLowerCase();
+    if(!text.includes(search))return false;
+
+    const date=new Date(item.date);
+    if(filter==="thisMonth"&&(date.getMonth()!==now.getMonth()||date.getFullYear()!==now.getFullYear()))return false;
+    if(filter==="starting"&&item.note!=="Starting balance")return false;
+    if(filter==="added"&&item.note==="Starting balance")return false;
+    return true;
+  });
+
+  if(!transactions.length){
+    list.innerHTML='<div class="empty">No matching transactions found.</div>';
+    return;
+  }
+  transactions.forEach(item=>list.appendChild(makeHistoryRow(item)));
+}
+
+function renderAnalytics(){
+  const transactions=getTransactions();
+  const totalAdded=transactions.reduce((sum,t)=>sum+t.amount,0);
+
+  document.getElementById("totalAdded").textContent=money(totalAdded);
+  document.getElementById("transactionCount").textContent=transactions.length;
+
+  const top=goals.slice().sort((a,b)=>(b.saved/b.target)-(a.saved/a.target))[0];
+  document.getElementById("topGoal").textContent=top?top.name:"—";
+
+  const breakdown=document.getElementById("goalBreakdown");
+  breakdown.innerHTML="";
+
+  if(!goals.length)breakdown.innerHTML='<div class="empty">Create a goal to see its progress.</div>';
+
+  goals.forEach(goal=>{
+    const percent=Math.round(goal.saved/goal.target*100);
+    const row=document.createElement("div");
+    row.className="bar-row";
+
+    const label=document.createElement("div");
+    label.className="bar-label";
+    const name=document.createElement("span");
+    name.textContent=goal.name;
+    const value=document.createElement("span");
+    value.textContent=percent+"%";
+    label.append(name,value);
+
+    const bg=document.createElement("div");
+    bg.className="progress-bg";
+    const bar=document.createElement("div");
+    bar.className="progress";
+    bar.style.width=percent+"%";
+    bg.appendChild(bar);
+    row.append(label,bg);
+    breakdown.appendChild(row);
+  });
+
+  const recent=document.getElementById("analyticsHistory");
+  recent.innerHTML="";
+  const latest=transactions.slice().reverse().slice(0,5);
+
+  if(!latest.length)recent.innerHTML='<div class="empty">No activity recorded yet.</div>';
+  else latest.forEach(item=>recent.appendChild(makeHistoryRow(item)));
+
+  drawChart(transactions);
+}
+
+function drawChart(transactions){
+  const svg=document.getElementById("activityChart");
+  svg.innerHTML="";
+
+  if(!transactions.length){
+    const msg=document.createElementNS("http://www.w3.org/2000/svg","text");
+    msg.setAttribute("x","250");msg.setAttribute("y","115");
+    msg.setAttribute("text-anchor","middle");
+    msg.setAttribute("class","chart-label");
+    msg.textContent="Add savings to see your chart.";
+    svg.appendChild(msg);
+    return;
+  }
+
+  let cumulative=0;
+  const points=transactions.map(t=>{cumulative+=t.amount;return cumulative;});
+  const max=Math.max(...points,1);
+  const left=35,right=475,top=20,bottom=185;
+
+  const coords=points.map((value,i)=>{
+    const x=points.length===1?(left+right)/2:left+i*(right-left)/(points.length-1);
+    const y=bottom-(value/max)*(bottom-top);
+    return [x,y];
+  });
+
+  [0,0.5,1].forEach(f=>{
+    const y=bottom-f*(bottom-top);
+    const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1",left);line.setAttribute("x2",right);
+    line.setAttribute("y1",y);line.setAttribute("y2",y);
+    line.setAttribute("stroke","#343a3b");
+    svg.appendChild(line);
+  });
+
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("class","chart-line");
+  path.setAttribute("d",coords.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" "));
+  svg.appendChild(path);
+
+  coords.forEach(p=>{
+    const dot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    dot.setAttribute("class","chart-dot");
+    dot.setAttribute("cx",p[0]);dot.setAttribute("cy",p[1]);
+    dot.setAttribute("r",4);svg.appendChild(dot);
+  });
+
+  const end=document.createElementNS("http://www.w3.org/2000/svg","text");
+  end.setAttribute("x",right);end.setAttribute("y",bottom+23);
+  end.setAttribute("text-anchor","end");
+  end.setAttribute("class","chart-label");
+  end.textContent=points.length+" recorded entries";
+  svg.appendChild(end);
+}
+
+function saveMonthlyTarget(){
+  const input=document.getElementById("monthlyTargetInput");
+  const value=Number(input.value);
+  if(input.value.trim()===""||!Number.isFinite(value)||value<=0){
+    alert("Please enter a monthly target greater than zero.");
+    return;
+  }
+  monthlyTarget=value;
+  localStorage.setItem("savewiseMonthlyTarget",String(monthlyTarget));
+  renderMonthly();
+  document.getElementById("status").textContent="✓ Monthly target saved!";
+}
+
+function renderMonthly(){
+  const now=new Date();
+  document.getElementById("monthHeading").textContent=
+    now.toLocaleDateString("en-US",{month:"long",year:"numeric"})+" savings goal";
+
+  document.getElementById("monthlyTargetInput").value=monthlyTarget||"";
+
+  const transactions=getTransactions().filter(item=>{
+    if(item.note==="Starting balance")return false;
+    const date=new Date(item.date);
+    return !isNaN(date)&&date.getFullYear()===now.getFullYear()&&date.getMonth()===now.getMonth();
+  });
+
+  const saved=transactions.reduce((sum,item)=>sum+item.amount,0);
+  const remaining=Math.max(0,monthlyTarget-saved);
+  const percent=monthlyTarget>0?Math.round(saved/monthlyTarget*100):0;
+
+  document.getElementById("monthSaved").textContent=money(saved);
+  document.getElementById("monthTarget").textContent=money(monthlyTarget);
+  document.getElementById("monthRemaining").textContent=money(remaining);
+  document.getElementById("monthlyPercent").textContent=percent+"% completed";
+  document.getElementById("monthlyBar").style.width=Math.min(100,percent)+"%";
+
+  let status="Let's start!";
+  let message="Set your monthly target to begin.";
+
+  if(monthlyTarget>0&&saved<monthlyTarget){
+    status="Keep going!";
+    message="You have saved "+money(saved)+" this month. You need "+money(remaining)+" more to reach your target.";
+  }else if(monthlyTarget>0){
+    status="Target reached!";
+    message="Congratulations! You reached your monthly savings target.";
+  }
+
+  document.getElementById("monthlyStatus").textContent=status;
+  document.getElementById("monthlyMessage").textContent=message;
+}
+
+function updateDashboard(){
+  const saved=goals.reduce((s,g)=>s+g.saved,0);
+  const target=goals.reduce((s,g)=>s+g.target,0);
+  const progress=target?Math.round(saved/target*100):0;
+
+  document.getElementById("totalSaved").textContent=money(saved);
+  document.getElementById("activeGoals").textContent=goals.length;
+  document.getElementById("overallProgress").textContent=progress+"%";
+  document.getElementById("overallBar").style.width=progress+"%";
+  document.getElementById("overviewText").textContent=target
+    ?"You've saved "+money(saved)+" out of "+money(target)+"."
+    :"Create your first savings goal.";
+}
+
+function saveSettings(){
+  const newName=document.getElementById("appNameInput").value.trim();
+  const newCurrency=document.getElementById("currencyInput").value;
+
+  if(!newName){alert("Please enter an app name.");return;}
+
+  appName=newName;
+  currency=newCurrency;
+
+  localStorage.setItem("savewiseAppName",appName);
+  localStorage.setItem("savewiseCurrency",currency);
+
+  render();
+  document.getElementById("status").textContent="✓ Settings saved!";
+}
+
+function exportData(){
+  const backup={
+    app:"SAVEWISE",
+    version:"10.0",
+    exportedAt:new Date().toISOString(),
+    goals:goals,
+    monthlyTarget:monthlyTarget,
+    settings:{appName:appName,currency:currency}
+  };
+
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="savewise-backup.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  document.getElementById("status").textContent="✓ Backup download requested!";
+}
+
+function importData(event){
+  const file=event.target.files[0];
+  if(!file)return;
+
+  const reader=new FileReader();
+
+  reader.onload=function(){
+    try{
+      const backup=JSON.parse(reader.result);
+
+      const validGoals=backup&&backup.app==="SAVEWISE"&&
+        Array.isArray(backup.goals)&&
+        backup.goals.every(g=>
+          g&&typeof g.name==="string"&&
+          Number.isFinite(g.target)&&
+          Number.isFinite(g.saved)&&
+          g.target>0&&g.saved>=0&&g.saved<=g.target&&
+          (g.history===undefined||
+            (Array.isArray(g.history)&&g.history.every(t=>
+              t&&Number.isFinite(t.amount)&&t.amount>=0&&
+              typeof t.date==="string"&&!isNaN(Date.parse(t.date))
+            ))
+          )
+        );
+
+      if(!validGoals){
+        alert("This is not a valid SAVEWISE backup.");
+        return;
+      }
+
+      if(!confirm("This will replace your current goals and settings. Continue?")){
+        return;
+      }
+
+      goals=backup.goals.map(g=>({
+        ...g,
+        history:g.history||[]
+      }));
+
+      const target=Number(backup.monthlyTarget);
+      monthlyTarget=Number.isFinite(target)&&target>0?target:0;
+
+      appName=typeof backup.settings?.appName==="string"&&backup.settings.appName.trim()
+        ?backup.settings.appName.trim()
+        :"SAVEWISE";
+
+      const allowedCurrencies=["lei","€","$","£"];
+      currency=allowedCurrencies.includes(backup.settings?.currency)
+        ?backup.settings.currency
+        :"lei";
+
+      saveData();
+      localStorage.setItem("savewiseMonthlyTarget",String(monthlyTarget));
+      localStorage.setItem("savewiseAppName",appName);
+      localStorage.setItem("savewiseCurrency",currency);
+
+      render();
+      document.getElementById("status").textContent="✓ Backup restored successfully!";
+      alert("Your SAVEWISE backup has been restored!");
+
+    }catch(error){
+      alert("Could not read this backup file.");
+    }finally{
+      event.target.value="";
+    }
+  };
+
+  reader.onerror=function(){
+    alert("Could not read the selected file.");
+    event.target.value="";
+  };
+
+  reader.readAsText(file);
+}
+
+function renderSettings(){
+  document.getElementById("brandName").textContent=appName;
+  document.getElementById("appNameInput").value=appName;
+  document.getElementById("currencyInput").value=currency;
+}
+
+function render(){
+  updateDashboard();
+  renderGoals();
+  renderHistory();
+  renderAnalytics();
+  renderMonthly();
+  renderSettings();
+}
+
+function loadData(){
+  try{
+    const stored=JSON.parse(localStorage.getItem("savewiseGoals")||"[]");
+    if(Array.isArray(stored)){
+      goals=stored.filter(g=>
+        g&&typeof g.name==="string"&&
+        Number.isFinite(g.target)&&Number.isFinite(g.saved)&&
+        g.target>0&&g.saved>=0&&g.saved<=g.target
+      );
+      goals.forEach(g=>{if(!Array.isArray(g.history))g.history=[];});
+    }
+  }catch(e){goals=[];}
+
+  const storedTarget=Number(localStorage.getItem("savewiseMonthlyTarget"));
+  monthlyTarget=Number.isFinite(storedTarget)&&storedTarget>0?storedTarget:0;
+  appName=localStorage.getItem("savewiseAppName")||"SAVEWISE";
+  currency=localStorage.getItem("savewiseCurrency")||"lei";
+
+  if(!["lei","€","$","£"].includes(currency))currency="lei";
+
+  render();
+}
+
+loadData();
+</script>
+</body>
+</html>
