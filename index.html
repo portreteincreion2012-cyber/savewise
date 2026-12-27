@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#151719">
+<meta name="description" content="SAVEWISE helps you organize savings goals, track progress, and build better saving habits.">
+<title>SAVEWISE — Dream. Save. Achieve.</title>
+<style>
+:root{--bg:#151719;--panel:#202427;--panel2:#252b2b;--text:#f4f1ea;--muted:#a3aaa4;--green:#a4b99a;--line:#343c39;--darkgreen:#182019}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(164,185,154,.12)}
+.brand{display:flex;align-items:center;gap:12px}.crown{width:38px;height:38px;color:var(--green)}
+.brand-name{font-weight:800;letter-spacing:3px;font-size:20px;line-height:1.1}.tagline{font-size:9px;letter-spacing:2px;color:var(--green);margin-top:5px}
+.nav{display:flex;align-items:center;gap:26px;color:var(--muted);font-size:13px}.nav a:hover{color:var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-radius:9px;background:var(--green);color:var(--darkgreen);font-weight:700;font-size:14px;border:1px solid var(--green);transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}.btn.secondary{background:transparent;color:var(--green)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center;padding:88px 0 80px;min-height:580px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px}.eyebrow:before{content:"";width:24px;height:1px;background:var(--green)}
+h1{font-size:clamp(42px,6vw,70px);line-height:1.04;letter-spacing:-2.5px;margin:0 0 22px;max-width:620px}h1 span{color:var(--green)}
+.hero-copy{color:var(--muted);font-size:17px;max-width:510px;margin:0 0 30px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.micro{color:#7f8981;font-size:11px;margin-top:18px}
+.preview-shell{background:linear-gradient(145deg,#29312d,#1c2221);border:1px solid #465148;border-radius:20px;padding:16px;box-shadow:0 28px 80px rgba(0,0,0,.32);transform:rotate(1deg)}
+.preview-top{display:flex;align-items:center;justify-content:space-between;padding:5px 5px 15px;color:var(--muted);font-size:10px;letter-spacing:1px}.dots{display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:#68736b}
+.preview{background:#171b1c;border:1px solid #303936;border-radius:13px;padding:22px}.preview-brand{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:bold;margin-bottom:22px}.preview-title{font-size:19px;font-weight:bold;margin-bottom:4px}.preview-sub{font-size:10px;color:var(--muted);margin-bottom:18px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#222929;border:1px solid #303a35;border-radius:9px;padding:14px}.metric small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.metric strong{display:block;font-size:22px;margin-top:6px}.metric strong.green{color:var(--green)}
+.goal-preview{margin-top:12px;background:#222929;border:1px solid #303a35;border-radius:9px;padding:14px}.goal-line{display:flex;justify-content:space-between;font-size:10px;gap:10px}.goal-line span:last-child{color:var(--green)}.track{height:7px;background:#3b4440;border-radius:20px;margin-top:12px;overflow:hidden}.fill{height:100%;width:68%;background:var(--green);border-radius:20px}
+.section{padding:70px 0}.section-head{text-align:center;max-width:620px;margin:0 auto 34px}.section-head h2{font-size:34px;line-height:1.15;margin:0 0 12px}.section-head p{color:var(--muted);margin:0;font-size:14px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:23px}.feature-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#2c382e;color:var(--green);font-size:18px;margin-bottom:17px}.feature h3{font-size:16px;margin:0 0 8px}.feature p{font-size:13px;color:var(--muted);margin:0}
+.cta{margin:35px 0 80px;padding:48px 25px;text-align:center;border:1px solid #465148;border-radius:18px;background:radial-gradient(ellipse at top,#2b382d 0%,#202725 56%,#1b2020 100%)}.cta h2{font-size:34px;margin:0 0 10px}.cta p{color:var(--muted);margin:0 0 23px;font-size:14px}
+footer{border-top:1px solid rgba(164,185,154,.12);padding:24px 0;color:#7f8981;font-size:11px}.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:38px;padding:65px 0}.preview-shell{max-width:560px;width:100%;margin:auto}.features{grid-template-columns:1fr}.nav{gap:14px}.nav .hide-mobile{display:none}}
+@media(max-width:480px){.wrap{width:min(100% - 28px,1120px)}header{height:70px}.brand-name{font-size:17px}.crown{width:33px}.nav{font-size:12px}.nav .btn{padding:10px 12px}.hero{padding:52px 0}.hero-copy{font-size:15px}h1{letter-spacing:-1.5px}.section{padding:48px 0}.section-head h2,.cta h2{font-size:28px}.cta{padding:36px 18px;margin-bottom:55px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="index.html" aria-label="SAVEWISE home">
+    <svg class="crown" viewBox="0 0 64 64" role="img" aria-label="Crown"><path d="M10 22l12 10 10-18 10 18 12-10-5 27H15L10 22Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M17 39h30M19 49h26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="10" cy="20" r="3" fill="currentColor"/><circle cx="32" cy="12" r="3" fill="currentColor"/><circle cx="54" cy="20" r="3" fill="currentColor"/></svg>
+    <span><span class="brand-name">SAVEWISE</span><span class="tagline" style="display:block">DREAM · SAVE · ACHIEVE</span></span>
+  </a>
+  <nav class="nav"><a class="hide-mobile" href="#features">Features</a><a href="#about">About</a><a class="btn" href="app.html">Open app <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+<section class="hero" id="about">
+  <div>
+    <div class="eyebrow">A clearer way to save</div>
+    <h1>Small steps.<br><span>Big goals.</span></h1>
+    <p class="hero-copy">Turn the things you dream about into savings goals you can track. Organize your progress, celebrate milestones, and keep your plans in one place.</p>
+    <div class="hero-actions"><a class="btn" href="app.html">Start saving <span aria-hidden="true">→</span></a><a class="btn secondary" href="#features">Explore features</a></div>
+    <p class="micro">A simple savings tracker. No account needed for this version.</p>
+  </div>
+  <div class="preview-shell" aria-label="Illustrative SAVEWISE dashboard preview">
+    <div class="preview-top"><span>YOUR SAVINGS OVERVIEW</span><span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="preview">
+      <div class="preview-brand">♛ &nbsp; SAVEWISE</div>
+      <div class="preview-title">Your progress, all in one place.</div>
+      <div class="preview-sub">A little progress adds up.</div>
+      <div class="metrics"><div class="metric"><small>TOTAL SAVED</small><strong>1,250 lei</strong></div><div class="metric"><small>ACTIVE GOALS</small><strong class="green">3</strong></div></div>
+      <div class="goal-preview"><div class="goal-line"><strong>Dream goal</strong><span>68%</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="goal-preview"><div class="goal-line"><strong>Monthly target</strong><span>On your way</span></div><div class="track"><div class="fill" style="width:42%"></div></div></div>
+    </div>
+  </div>
+</section>
+<section class="section" id="features">
+  <div class="section-head"><div class="eyebrow" style="justify-content:center">Made for your goals</div><h2>Your savings, made easier to follow.</h2><p>Everything you need to keep an eye on your progress, without making saving feel complicated.</p></div>
+  <div class="features">
+    <article class="feature"><div class="feature-icon">◎</div><h3>Set your goals</h3><p>Create personal savings goals, choose a target, and see how far you've come.</p></article>
+    <article class="feature"><div class="feature-icon">↗</div><h3>Track every step</h3><p>Record deposits, add notes, and review your transaction history whenever you need.</p></article>
+    <article class="feature"><div class="feature-icon">▥</div><h3>See your progress</h3><p>Use your dashboard, analytics, and monthly target to understand your saving habits.</p></article>
+  </div>
+</section>
+<section class="cta"><h2>Ready to make a plan?</h2><p>Start with one goal. The next step is yours.</p><a class="btn" href="app.html">Open SAVEWISE <span aria-hidden="true">→</span></a></section>
+</main>
+<footer><div class="foot"><span>© 2026 SAVEWISE · DREAM · SAVE · ACHIEVE</span><span>Personal savings tracker · Your data stays in your browser in this version.</span></div></footer>
+</div>
+</body>
+</html>
