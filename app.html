@@ -97,7 +97,7 @@ label{display:block;color:var(--muted);font-size:12px;margin:16px 0 7px}
     <h1 id="pageTitle">Overview</h1>
     <p class="subtitle" id="pageSubtitle">Your progress, all in one place.</p>
   </div>
-  <div class="version">VERSION 10.2</div>
+  <div class="version">VERSION 10.3</div>
 </div>
 
 <section class="page active" id="overview">
@@ -211,14 +211,26 @@ label{display:block;color:var(--muted);font-size:12px;margin:16px 0 7px}
       <p class="goal-info" id="profileMessage"></p>
     </div>
     <div id="profileLoggedOut" class="goal-card" style="display:none">
-      <p class="goal-info">Your demo profile is saved in this browser, but you are logged out.</p>
+      <p class="goal-info">This profile is saved in this browser, but you are logged out.</p>
       <button class="btn btn-primary" onclick="continueDemoSession()">Continue as <span id="continueProfileName">user</span></button>
     </div>
   </div>
   <div class="panel">
-    <h2>What this profile can and cannot do</h2>
-    <p class="goal-info">It lets us test profile screens and a basic sign-in/sign-out flow without collecting personal information. It does not sync goals across devices, verify identity, send reset emails, or provide account security.</p>
-    <p class="goal-info">Your savings goals remain stored in this browser exactly as before. Do not enter a real password, email address, or private information.</p>
+    <h2>Switch profile</h2>
+    <p class="goal-info">Each profile has its own goals, transaction history, monthly target and settings.</p>
+    <div id="profileList"></div>
+  </div>
+  <div class="panel">
+    <h2>Create another profile</h2>
+    <label for="newProfileName">New profile name</label>
+    <input id="newProfileName" maxlength="30" placeholder="e.g. Family profile" autocomplete="off">
+    <button class="btn btn-primary form-button" onclick="createAnotherProfile()">+ Create profile</button>
+    <p class="goal-info" id="newProfileMessage"></p>
+  </div>
+  <div class="panel">
+    <h2>What local profiles can and cannot do</h2>
+    <p class="goal-info">Profiles keep separate information in this browser. They are local demo profiles, not secure online accounts. They do not sync across devices, verify identity, or protect data with passwords.</p>
+    <p class="goal-info">Anyone who can access this browser profile may be able to switch between local profiles. Do not enter a real password, email address, bank details or private information.</p>
   </div>
 </section>
 
@@ -255,7 +267,7 @@ label{display:block;color:var(--muted);font-size:12px;margin:16px 0 7px}
   <div class="panel">
     <h2>About SAVEWISE</h2>
     <p class="goal-info">A personal savings tracker built to help you organize your goals and follow your progress.</p>
-    <p class="goal-info">Version 10.2 · Your data stays in this browser.</p>
+    <p class="goal-info">Version 10.3 · Separate local profiles on this browser.</p>
   </div>
 </section>
 
@@ -266,7 +278,7 @@ label{display:block;color:var(--muted);font-size:12px;margin:16px 0 7px}
   </div>
   <div class="panel">
     <h2>Where is my data stored?</h2>
-    <p class="goal-info">Your goals, transaction history and preferences are stored in your browser on this device using local storage. They are not automatically uploaded to a SAVEWISE account or synchronized with other devices.</p>
+    <p class="goal-info">Each local profile has its own goals, transaction history and preferences stored in this browser on this device. They are not automatically uploaded to a SAVEWISE account or synchronized with other devices.</p>
     <p class="goal-info">If you use a different browser, a different browser profile, or another device, your saved information may not appear there.</p>
   </div>
   <div class="panel">
@@ -294,15 +306,52 @@ let goals=[];
 let monthlyTarget=0;
 let currency="lei";
 let appName="SAVEWISE";
+let profiles=[];
+let activeProfileId="";
 let demoProfile=localStorage.getItem("savewiseDemoProfile")||"";
 let demoSession=localStorage.getItem("savewiseDemoSession")==="active";
+
+function profileKey(key){
+  return "savewise_profile_"+activeProfileId+"_"+key;
+}
+function getProfileItem(key){
+  return localStorage.getItem(profileKey(key));
+}
+function setProfileItem(key,value){
+  localStorage.setItem(profileKey(key),value);
+}
+function saveProfiles(){
+  localStorage.setItem("savewiseProfiles",JSON.stringify(profiles));
+  localStorage.setItem("savewiseActiveProfile",activeProfileId);
+}
+function initializeProfiles(){
+  try{
+    const stored=JSON.parse(localStorage.getItem("savewiseProfiles")||"[]");
+    if(Array.isArray(stored))profiles=stored.filter(p=>p&&typeof p.id==="string"&&typeof p.name==="string");
+  }catch(e){profiles=[];}
+  if(!profiles.length){
+    const first={id:"profile_default",name:demoProfile||"My Profile"};
+    profiles=[first];
+    activeProfileId=first.id;
+    ["savewiseGoals","savewiseMonthlyTarget","savewiseAppName","savewiseCurrency"].forEach(key=>{
+      const oldValue=localStorage.getItem(key);
+      if(oldValue!==null)localStorage.setItem(profileKey(key),oldValue);
+    });
+    saveProfiles();
+    if(!demoProfile){demoProfile=first.name;localStorage.setItem("savewiseDemoProfile",demoProfile);}
+  }else{
+    const requested=localStorage.getItem("savewiseActiveProfile");
+    activeProfileId=profiles.some(p=>p.id===requested)?requested:profiles[0].id;
+    demoProfile=(profiles.find(p=>p.id===activeProfileId)||profiles[0]).name;
+  }
+}
 
 function money(value){
   return Number(value).toLocaleString("en-US")+" "+currency;
 }
 
 function saveData(){
-  localStorage.setItem("savewiseGoals",JSON.stringify(goals));
+  setProfileItem("savewiseGoals",JSON.stringify(goals));
   document.getElementById("status").textContent="✓ Your data is saved!";
 }
 
@@ -645,7 +694,7 @@ function saveMonthlyTarget(){
     return;
   }
   monthlyTarget=value;
-  localStorage.setItem("savewiseMonthlyTarget",String(monthlyTarget));
+  setProfileItem("savewiseMonthlyTarget",String(monthlyTarget));
   renderMonthly();
   document.getElementById("status").textContent="✓ Monthly target saved!";
 }
@@ -711,8 +760,8 @@ function saveSettings(){
   appName=newName;
   currency=newCurrency;
 
-  localStorage.setItem("savewiseAppName",appName);
-  localStorage.setItem("savewiseCurrency",currency);
+  setProfileItem("savewiseAppName",appName);
+  setProfileItem("savewiseCurrency",currency);
 
   render();
   document.getElementById("status").textContent="✓ Settings saved!";
@@ -793,9 +842,9 @@ function importData(event){
         :"lei";
 
       saveData();
-      localStorage.setItem("savewiseMonthlyTarget",String(monthlyTarget));
-      localStorage.setItem("savewiseAppName",appName);
-      localStorage.setItem("savewiseCurrency",currency);
+      setProfileItem("savewiseMonthlyTarget",String(monthlyTarget));
+      setProfileItem("savewiseAppName",appName);
+      setProfileItem("savewiseCurrency",currency);
 
       render();
       document.getElementById("status").textContent="✓ Backup restored successfully!";
@@ -826,15 +875,42 @@ function renderAccount(){
   document.getElementById("profileNameDisplay").textContent=demoProfile||"";
   document.getElementById("continueProfileName").textContent=demoProfile||"user";
   if(demoProfile)document.getElementById("profileNameInput").value=demoProfile;
+
+  const list=document.getElementById("profileList");
+  list.innerHTML="";
+  profiles.forEach(profile=>{
+    const card=document.createElement("div");
+    card.className="goal-card";
+    const name=document.createElement("strong");
+    name.textContent=profile.name;
+    const status=document.createElement("span");
+    status.className="goal-info";
+    status.textContent=profile.id===activeProfileId?" · Current profile":"";
+    const actions=document.createElement("div");
+    actions.className="actions";
+    if(profile.id!==activeProfileId){
+      const button=document.createElement("button");
+      button.className="btn";
+      button.textContent="Switch to this profile";
+      button.onclick=()=>switchProfile(profile.id);
+      actions.appendChild(button);
+    }
+    card.append(name,status,actions);
+    list.appendChild(card);
+  });
 }
 
 function saveDemoProfile(){
   const name=document.getElementById("profileNameInput").value.trim();
   if(!name){document.getElementById("profileMessage").textContent="Please enter a display name.";return;}
   demoProfile=name;
+  const current=profiles.find(p=>p.id===activeProfileId);
+  if(current)current.name=name;
+  else profiles.push({id:"profile_"+Date.now(),name});
   demoSession=true;
   localStorage.setItem("savewiseDemoProfile",demoProfile);
   localStorage.setItem("savewiseDemoSession","active");
+  saveProfiles();
   document.getElementById("profileMessage").textContent="";
   renderAccount();
 }
@@ -843,7 +919,45 @@ function editProfile(){
   document.getElementById("profileActive").style.display="none";
   document.getElementById("profileForm").style.display="block";
   document.getElementById("profileNameInput").value=demoProfile;
-  document.getElementById("profileMessage").textContent="Change your display name and save again.";
+  document.getElementById("profileMessage").textContent="Change this profile name and save again.";
+}
+
+function createAnotherProfile(){
+  const input=document.getElementById("newProfileName");
+  const name=input.value.trim();
+  const message=document.getElementById("newProfileMessage");
+  if(!name){message.textContent="Enter a name for the new profile.";return;}
+  if(profiles.some(p=>p.name.toLowerCase()===name.toLowerCase())){message.textContent="A profile with that name already exists.";return;}
+  const profile={id:"profile_"+Date.now()+"_"+Math.floor(Math.random()*10000),name};
+  profiles.push(profile);
+  activeProfileId=profile.id;
+  demoProfile=name;
+  demoSession=true;
+  saveProfiles();
+  localStorage.setItem("savewiseDemoProfile",demoProfile);
+  localStorage.setItem("savewiseDemoSession","active");
+  goals=[];monthlyTarget=0;appName="SAVEWISE";currency="lei";
+  setProfileItem("savewiseGoals","[]");
+  setProfileItem("savewiseMonthlyTarget","0");
+  setProfileItem("savewiseAppName",appName);
+  setProfileItem("savewiseCurrency",currency);
+  input.value="";
+  message.textContent="Profile created. It starts with empty goals and its own settings.";
+  render();
+  document.getElementById("status").textContent="✓ New profile created.";
+}
+
+function switchProfile(id){
+  const profile=profiles.find(p=>p.id===id);
+  if(!profile)return;
+  activeProfileId=id;
+  demoProfile=profile.name;
+  demoSession=true;
+  saveProfiles();
+  localStorage.setItem("savewiseDemoProfile",demoProfile);
+  localStorage.setItem("savewiseDemoSession","active");
+  loadData();
+  document.getElementById("status").textContent="✓ Switched to "+demoProfile+".";
 }
 
 function endDemoSession(){
@@ -875,8 +989,9 @@ function render(){
 }
 
 function loadData(){
+  initializeProfiles();
   try{
-    const stored=JSON.parse(localStorage.getItem("savewiseGoals")||"[]");
+    const stored=JSON.parse(getProfileItem("savewiseGoals")||"[]");
     if(Array.isArray(stored)){
       goals=stored.filter(g=>
         g&&typeof g.name==="string"&&
@@ -887,10 +1002,10 @@ function loadData(){
     }
   }catch(e){goals=[];}
 
-  const storedTarget=Number(localStorage.getItem("savewiseMonthlyTarget"));
+  const storedTarget=Number(getProfileItem("savewiseMonthlyTarget"));
   monthlyTarget=Number.isFinite(storedTarget)&&storedTarget>0?storedTarget:0;
-  appName=localStorage.getItem("savewiseAppName")||"SAVEWISE";
-  currency=localStorage.getItem("savewiseCurrency")||"lei";
+  appName=getProfileItem("savewiseAppName")||"SAVEWISE";
+  currency=getProfileItem("savewiseCurrency")||"lei";
 
   if(!["lei","€","$","£"].includes(currency))currency="lei";
 
